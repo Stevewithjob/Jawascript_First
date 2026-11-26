@@ -1,11 +1,5 @@
 {
-    "jo": {
-        "heslo": "$2b$10$hYLPljvhk5by25ENpBIJ7.2r3.EokXFt41qqvj3MEG8xcK2Pjhs82"
-    },
     "Petr": {
         "heslo": "$2b$10$RXyL5pcmgpbspT9USp5lI.QC/ocLPJs3ESC7v0cRWTcOhPH08S/aq"
-    },
-    "Kamen": {
-        "heslo": "$2b$10$ZrHIyQ.JgFwDs3.BZCFPKeLGI0pDoFzMjtx39uvrYGiLWEWw3BRgO"
     }
 }

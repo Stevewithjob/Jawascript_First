@@ -3,18 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="/style.css" />
     <title><%= titulek %></title>
 </head>
 
 <%- include('partials/header') %>
 
-	<form action="/users/sign" method="POST">
-        <input type="text" name="jmeno" placeholder="Uživatelské jméno..." required />
-        <br />
-        <input type="password" name="heslo" placeholder="Heslo..." required />
-        <br />
-        <input type="submit" value="Vstoupit" />
-    </form>
+<h2>Přihlášení</h2>
+
+<form action="/users/sign" method="POST">
+    <input
+        type="text"
+        name="jmeno"
+        placeholder="Uživatelské jméno..."
+        required
+    />
+    <br />
+
+    <input
+        type="password"
+        name="heslo"
+        placeholder="Heslo..."
+        required
+    />
+    <br />
+
+    <input type="submit" value="Přihlásit se" />
+</form>
+
+<hr>
+
+<h2>Registrace</h2>
+
+<form action="/users/register" method="POST" onsubmit="return kontrolaHesel()">
+    <input
+        type="text"
+        name="jmeno"
+        placeholder="Nové uživatelské jméno..."
+        required
+    />
+    <br />
+
+    <input
+        type="password"
+        id="heslo"
+        name="heslo"
+        placeholder="Vytvoř si heslo..."
+        required
+    />
+    <br />
+
+    <input
+        type="password"
+        id="heslo2"
+        name="heslo2"
+        placeholder="Zopakuj heslo..."
+        required
+    />
+    <br />
+
+    <p id="chybaHesla" style="color: red;"></p>
+
+    <input type="submit" value="Registrovat se" />
+</form>
+
+<script>
+    function kontrolaHesel() {
+        const heslo = document.getElementById('heslo').value;
+        const heslo2 = document.getElementById('heslo2').value;
+        const chyba = document.getElementById('chybaHesla');
+
+        if (heslo !== heslo2) {
+            chyba.textContent = 'Hesla se neshodují!';
+            return false;
+        }
+
+        chyba.textContent = '';
+        return true;
+    }
+</script>
 
 <%- include('partials/footer') %>

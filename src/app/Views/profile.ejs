@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -16,10 +16,54 @@
     <button type="submit">Odhlásit</button>
 </form>
 
-<form action="/users/delete" method="POST"
-      onsubmit="return confirm('Opravdu chceš trvale smazat svůj účet?');">
-    <button type="submit">Smazat účet</button>
+<form id="deleteForm" action="/users/delete" method="POST">
+    <button type="button" id="showPassword">
+        Smazat účet
+    </button>
+
+    <div id="passwordSection" style="display: none; margin-top: 10px;">
+        <label for="heslo">Potvrď své heslo:</label>
+
+        <input
+            type="password"
+            id="heslo"
+            name="heslo"
+            placeholder="Zadej své heslo"
+            required
+        >
+
+        <button type="button" id="confirmPassword">
+            Potvrdit heslo
+        </button>
+
+        <div id="finalDelete" style="display: none; margin-top: 10px;">
+            <p>Opravdu chceš trvale smazat svůj účet?</p>
+
+            <button
+                type="submit"
+                onclick="return confirm('Opravdu chceš trvale smazat účet?');"
+            >
+                Trvale smazat účet
+            </button>
+        </div>
+    </div>
 </form>
 
+<script>
+    document.getElementById('showPassword').addEventListener('click', () => {
+        document.getElementById('passwordSection').style.display = 'block';
+        document.getElementById('showPassword').style.display = 'none';
+    });
+
+    document.getElementById('confirmPassword').addEventListener('click', () => {
+        const heslo = document.getElementById('heslo').value;
+
+        if (heslo.trim() !== '') {
+            document.getElementById('finalDelete').style.display = 'block';
+        } else {
+            alert('Nejdřív zadej heslo.');
+        }
+    });
+</script>
+
 <%- include('partials/footer') %>
-```
