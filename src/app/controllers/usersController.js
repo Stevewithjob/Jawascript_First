@@ -1,3 +1,4 @@
+
 const session = require('express-session');
 const model = require('../models/usersModel.js');
 
@@ -9,28 +10,24 @@ exports.signForm = (req, res) => {
             titulek: 'Uživatelé',
         });
     }
-}
+};
 
 exports.process = (req, res) => {
     const jmeno = req.body.jmeno;
     const heslo = req.body.heslo;
 
     if (model.existuje(jmeno)) {
-        // kontrola hesla
         if (model.overitHeslo(jmeno, heslo)) {
-            // prihlaseni uzivatele
             req.session.prihlasenyUzivatel = jmeno;
             res.redirect('/users/profile');
         } else {
-            // spatne heslo pri prihlaseni
             res.redirect('/users');
         }
     } else {
-        // registrace uzivatele
         model.pridatUzivatele(jmeno, heslo);
         res.redirect('/users/profile');
     }
-}
+};
 
 exports.profile = (req, res) => {
     if (req.session.prihlasenyUzivatel) {
@@ -41,18 +38,42 @@ exports.profile = (req, res) => {
     } else {
         res.redirect('/users');
     }
-}
+};
 
 exports.signout = (req, res) => {
-    console.log('SIGNOUT FUNKCE SE SPUSTILA');
-
     req.session.destroy((err) => {
         if (err) {
-            console.error('CHYBA SIGNOUT:', err);
             return res.status(500).send('Chyba při odhlášení.');
         }
 
-        console.log('ODHLÁŠENÍ PROBĚHLO');
+        res.redirect('/index');
+    });
+};
+
+exports.deleteAccount = (req, res) => {
+    const jmeno = req.session.prihlasenyUzivatel;
+
+    if (!jmeno) {
+        return res.redirect('/users');
+    }
+
+    if (!model.existuje(jmeno)) {
+        return res.redirect('/users');
+    }
+
+    if (typeof model.smazatUzivatele !== 'function') {
+        return res.status(500).send(
+            'V usersModel.js chybí funkce smazatUzivatele().'
+        );
+    }
+
+    model.smazatUzivatele(jmeno);
+
+    req.session.destroy((err) => {
+        if (err) {
+            return res.status(500).send('Účet byl smazán, ale odhlášení selhalo.');
+        }
+
         res.redirect('/index');
     });
 };

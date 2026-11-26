@@ -5,5 +5,7 @@ router.get('/', controller.signForm);
 router.post('/sign', controller.process);
 router.get('/profile', controller.profile);
 router.get('/signout', controller.signout);
+router.post('/delete', controller.deleteAccount);
 
 module.exports = router;
+
