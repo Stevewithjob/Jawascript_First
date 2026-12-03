@@ -5,19 +5,22 @@ const buttons = document.querySelectorAll("button");
 let currentNumber = "0";
 let firstNumber = null;
 let operator = null;
-let newNumber = false;
+let waitingForNumber = false;
 
 function updateDisplay() {
     display.textContent = currentNumber.replace(".", ",");
+}
+
+function formatNumber(number) {
+    if (!Number.isFinite(number)) return "Chyba";
+    return String(Number(number.toPrecision(12)));
 }
 
 function calculate(a, b, op) {
     if (op === "+") return a + b;
     if (op === "-") return a - b;
     if (op === "*") return a * b;
-    if (op === "÷") {
-        return b !== 0 ? a / b : "Chyba";
-    }
+    if (op === "÷") return b === 0 ? NaN : a / b;
 }
 
 buttons.forEach(function(button) {
@@ -25,10 +28,12 @@ buttons.forEach(function(button) {
         const value = button.textContent.trim();
 
         // Čísla
-        if ("0123456789".includes(value) && value !== "") {
-            if (currentNumber === "0" || newNumber) {
+        if (/^[0-9]$/.test(value)) {
+            if (currentNumber === "Chyba" || waitingForNumber) {
                 currentNumber = value;
-                newNumber = false;
+                waitingForNumber = false;
+            } else if (currentNumber === "0") {
+                currentNumber = value;
             } else {
                 currentNumber += value;
             }
@@ -36,9 +41,9 @@ buttons.forEach(function(button) {
 
         // Desetinná čárka
         else if (value === ",") {
-            if (newNumber) {
+            if (waitingForNumber || currentNumber === "Chyba") {
                 currentNumber = "0";
-                newNumber = false;
+                waitingForNumber = false;
             }
 
             if (!currentNumber.includes(".")) {
@@ -46,27 +51,27 @@ buttons.forEach(function(button) {
             }
         }
 
-        // Operátory
+        // Základní operátory
         else if (["+", "-", "*", "÷"].includes(value)) {
-            if (operator !== null && !newNumber) {
-                currentNumber = String(
-                    calculate(
-                        firstNumber,
-                        Number(currentNumber),
-                        operator
-                    )
+            if (operator !== null && !waitingForNumber) {
+                const result = calculate(
+                    firstNumber,
+                    Number(currentNumber),
+                    operator
                 );
+
+                currentNumber = formatNumber(result);
             }
 
             firstNumber = Number(currentNumber);
             operator = value;
-            newNumber = true;
+            waitingForNumber = true;
         }
 
-        // Výsledek
+        // Rovná se
         else if (value === "=") {
-            if (operator !== null && !newNumber) {
-                currentNumber = String(
+            if (operator !== null && !waitingForNumber) {
+                currentNumber = formatNumber(
                     calculate(
                         firstNumber,
                         Number(currentNumber),
@@ -74,15 +79,40 @@ buttons.forEach(function(button) {
                     )
                 );
 
-                operator = null;
                 firstNumber = null;
-                newNumber = true;
+                operator = null;
+                waitingForNumber = true;
             }
+        }
+
+        // Speciální funkce
+        else if (["x²", "²√x", "¹/x", "%", "+/−"].includes(value)) {
+            const number = Number(currentNumber);
+            let result = number;
+
+            if (value === "x²") {
+                result = number * number;
+            } else if (value === "²√x") {
+                result = number < 0 ? NaN : Math.sqrt(number);
+            } else if (value === "¹/x") {
+                result = number === 0 ? NaN : 1 / number;
+            } else if (value === "%") {
+                result = number / 100;
+            } else if (value === "+/−") {
+                result = -number;
+            }
+
+            currentNumber = formatNumber(result);
+
+            // Zachováme operátor i první číslo.
+            // Číslo po speciální funkci už je upravené.
+            waitingForNumber = false;
         }
 
         // CE
         else if (value === "CE") {
             currentNumber = "0";
+            waitingForNumber = false;
         }
 
         // C
@@ -90,56 +120,14 @@ buttons.forEach(function(button) {
             currentNumber = "0";
             firstNumber = null;
             operator = null;
-            newNumber = false;
+            waitingForNumber = false;
         }
 
-        // Smazání poslední číslice
+        // Backspace
         else if (value === "⌫") {
-            if (!newNumber) {
-                currentNumber =
-                    currentNumber.slice(0, -1) || "0";
+            if (!waitingForNumber && currentNumber !== "Chyba") {
+                currentNumber = currentNumber.slice(0, -1) || "0";
             }
-        }
-
-        // Změna znaménka
-        else if (value === "+/−") {
-            currentNumber = String(-Number(currentNumber));
-        }
-
-        // Procenta
-        else if (value === "%") {
-            currentNumber = String(Number(currentNumber) / 100);
-        }
-
-        // Druhá mocnina
-        else if (value === "x²") {
-            currentNumber = String(Number(currentNumber) ** 2);
-            newNumber = true;
-        }
-
-        // Odmocnina
-        else if (value === "²√x") {
-            currentNumber = Number(currentNumber) >= 0
-                ? String(Math.sqrt(Number(currentNumber)))
-                : "Chyba";
-
-            newNumber = true;
-        }
-
-        // Převrácená hodnota
-        else if (value === "¹/x") {
-            currentNumber = Number(currentNumber) !== 0
-                ? String(1 / Number(currentNumber))
-                : "Chyba";
-
-            newNumber = true;
-        }
-
-        // Ošetření dělení nulou a dalších chyb
-        if (currentNumber === "Infinity" ||
-            currentNumber === "NaN" ||
-            currentNumber === "-Infinity") {
-            currentNumber = "Chyba";
         }
 
         updateDisplay();
