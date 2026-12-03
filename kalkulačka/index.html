@@ -4,51 +4,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulačka</title>
+    <title>Mario Calculator</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
 </head>
 <body>
+    <main class="app">
+        <section class="game-panel">
+            <div class="game-header">
+                <div class="game-brand">
+                    <span class="brand-icon">🍄</span>
+                    <div>
+                        <h1>MARIO RUN</h1>
+                        <p>RUN • JUMP • CALCULATE</p>
+                    </div>
+                </div>
 
-    <main class="calculator">
+                <div class="game-stats">
+                    <div class="stat">
+                        <span class="stat-label">SCORE</span>
+                        <span id="score">00000</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">COINS</span>
+                        <span id="coins">0</span>
+                    </div>
+                </div>
+            </div>
 
-        <div class="display">
-            <span>0</span>
-        </div>
+            <div class="game-screen">
+                <canvas id="game" width="600" height="210"></canvas>
+                <div id="game-status" class="game-status">RUN!</div>
+            </div>
 
-        <div class="buttons">
-            <button class="function">%</button>
-            <button class="function">CE</button>
-            <button class="function">C</button>
-            <button class="function">⌫</button>
+            <div class="game-footer">
+                <span><span class="live-dot"></span> AUTO RUN ACTIVE</span>
+                <button id="restart" class="restart-button hidden" type="button">
+                    ↻ RESTART
+                </button>
+                <span class="controls-hint">SPACE TO JUMP</span>
+            </div>
+        </section>
 
-            <button class="function">¹/x</button>
-            <button class="function">x²</button>
-            <button class="function">²√x</button>
-            <button class="operator">÷</button>
+        <section class="calculator">
+            <div class="calc-top">
+                <div>
+                    <p class="eyebrow">MUSHROOM KINGDOM</p>
+                    <h2>Calculator<span>.</span></h2>
+                </div>
+                <div class="calc-icon">＋</div>
+            </div>
 
-            <button>7</button>
-            <button>8</button>
-            <button>9</button>
-            <button class="operator">*</button>
+            <div class="display">
+                <div id="expression" class="expression">0</div>
+                <div id="result" class="result">0</div>
+            </div>
 
-            <button>4</button>
-            <button>5</button>
-            <button>6</button>
-            <button class="operator">-</button>
+            <div class="keys">
+                <button class="key function" data-action="clear">AC</button>
+                <button class="key function" data-action="backspace">⌫</button>
+                <button class="key function" data-action="sqrt">√</button>
+                <button class="key operator" data-value="/">÷</button>
 
-            <button>1</button>
-            <button>2</button>
-            <button>3</button>
-            <button class="operator">+</button>
+                <button class="key" data-value="7">7</button>
+                <button class="key" data-value="8">8</button>
+                <button class="key" data-value="9">9</button>
+                <button class="key operator" data-value="*">×</button>
 
-            <button>+/−</button>
-            <button>0</button>
-            <button>,</button>
-            <button class="equals">=</button>
-        </div>
+                <button class="key" data-value="4">4</button>
+                <button class="key" data-value="5">5</button>
+                <button class="key" data-value="6">6</button>
+                <button class="key operator" data-value="-">−</button>
 
+                <button class="key" data-value="1">1</button>
+                <button class="key" data-value="2">2</button>
+                <button class="key" data-value="3">3</button>
+                <button class="key operator" data-value="+">+</button>
+
+                <button class="key function" data-action="square">x²</button>
+                <button class="key" data-value="0">0</button>
+                <button class="key" data-value=".">.</button>
+                <button class="key equals" data-action="equals">=</button>
+            </div>
+
+            <div class="jump-area">
+                <button id="jump" class="jump-button" type="button">
+                    <span class="jump-icon">↑</span>
+                    <span>JUMP</span>
+                    <span class="jump-small">SPACE</span>
+                </button>
+            </div>
+
+            <p class="calc-note">KEEP MARIO ALIVE TO USE THE CALCULATOR</p>
+        </section>
     </main>
 
+    <script src="script.js"></script>
 </body>
 </html>
