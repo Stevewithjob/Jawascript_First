@@ -5,7 +5,8 @@ const buttons = document.querySelectorAll("button");
 let currentNumber = "0";
 let firstNumber = null;
 let operator = null;
-let waitingForNumber = false;
+let startNewNumber = false;
+let secondNumberReady = false;
 
 function updateDisplay() {
     display.textContent = currentNumber.replace(".", ",");
@@ -19,58 +20,70 @@ function formatNumber(number) {
 function calculate(a, b, op) {
     if (op === "+") return a + b;
     if (op === "-") return a - b;
-    if (op === "*") return a * b;
+    if (op === "*" || op === "×") return a * b;
     if (op === "÷") return b === 0 ? NaN : a / b;
+    return b;
 }
 
 buttons.forEach(function(button) {
     button.addEventListener("click", function() {
         const value = button.textContent.trim();
 
-        // Čísla
+        // Číslice
         if (/^[0-9]$/.test(value)) {
-            if (currentNumber === "Chyba" || waitingForNumber) {
+            if (currentNumber === "Chyba" || startNewNumber) {
                 currentNumber = value;
-                waitingForNumber = false;
+                startNewNumber = false;
             } else if (currentNumber === "0") {
                 currentNumber = value;
             } else {
                 currentNumber += value;
             }
+
+            if (operator !== null) {
+                secondNumberReady = true;
+            }
         }
 
         // Desetinná čárka
         else if (value === ",") {
-            if (waitingForNumber || currentNumber === "Chyba") {
+            if (currentNumber === "Chyba" || startNewNumber) {
                 currentNumber = "0";
-                waitingForNumber = false;
+                startNewNumber = false;
             }
 
             if (!currentNumber.includes(".")) {
                 currentNumber += ".";
             }
+
+            if (operator !== null) {
+                secondNumberReady = true;
+            }
         }
 
-        // Základní operátory
-        else if (["+", "-", "*", "÷"].includes(value)) {
-            if (operator !== null && !waitingForNumber) {
-                const result = calculate(
-                    firstNumber,
-                    Number(currentNumber),
-                    operator
-                );
+        // Základní operace
+        else if (["+", "-", "*", "×", "÷"].includes(value)) {
+            if (currentNumber === "Chyba") return;
 
-                currentNumber = formatNumber(result);
+            if (operator !== null && secondNumberReady) {
+                currentNumber = formatNumber(
+                    calculate(
+                        firstNumber,
+                        Number(currentNumber),
+                        operator
+                    )
+                );
             }
 
             firstNumber = Number(currentNumber);
             operator = value;
-            waitingForNumber = true;
+            secondNumberReady = false;
+            startNewNumber = true;
         }
 
         // Rovná se
         else if (value === "=") {
-            if (operator !== null && !waitingForNumber) {
+            if (operator !== null && secondNumberReady) {
                 currentNumber = formatNumber(
                     calculate(
                         firstNumber,
@@ -81,12 +94,15 @@ buttons.forEach(function(button) {
 
                 firstNumber = null;
                 operator = null;
-                waitingForNumber = true;
+                secondNumberReady = false;
+                startNewNumber = true;
             }
         }
 
-        // Speciální funkce
+        // Odmocnina, druhá mocnina, převrácená hodnota, procenta, znaménko
         else if (["x²", "²√x", "¹/x", "%", "+/−"].includes(value)) {
+            if (currentNumber === "Chyba") return;
+
             const number = Number(currentNumber);
             let result = number;
 
@@ -104,29 +120,43 @@ buttons.forEach(function(button) {
 
             currentNumber = formatNumber(result);
 
-            // Zachováme operátor i první číslo.
-            // Číslo po speciální funkci už je upravené.
-            waitingForNumber = false;
+            // Další číslice začne nové číslo místo připojení k výsledku.
+            startNewNumber = true;
+
+            // Zachová čekající operaci, například 12 + √9 = 15.
+            if (operator !== null) {
+                secondNumberReady = true;
+            }
         }
 
-        // CE
+        // CE – vymaže aktuální číslo
         else if (value === "CE") {
             currentNumber = "0";
-            waitingForNumber = false;
+            startNewNumber = false;
+
+            if (operator !== null) {
+                secondNumberReady = true;
+            }
         }
 
-        // C
+        // C – vymaže vše
         else if (value === "C") {
             currentNumber = "0";
             firstNumber = null;
             operator = null;
-            waitingForNumber = false;
+            secondNumberReady = false;
+            startNewNumber = false;
         }
 
         // Backspace
         else if (value === "⌫") {
-            if (!waitingForNumber && currentNumber !== "Chyba") {
-                currentNumber = currentNumber.slice(0, -1) || "0";
+            if (currentNumber !== "Chyba" && !startNewNumber) {
+                currentNumber =
+                    currentNumber.slice(0, -1) || "0";
+
+                if (operator !== null) {
+                    secondNumberReady = true;
+                }
             }
         }
 
