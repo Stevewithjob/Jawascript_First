@@ -1,0 +1,40 @@
+
+body {
+    margin: 0;
+    background-color: #eaf3f6;
+    font-family: Arial;
+}
+
+.calculator {
+    width: 310px;
+}
+
+.display {
+    height: 85px;
+    background-color: #edf5f7;
+    text-align: right;
+    font-size: 44px;
+    padding: 5px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+button {
+    height: 50px;
+    background-color: white;
+    border: 1px solid #ddd;
+    font-size: 18px;
+}
+
+.function,
+.operator {
+    background-color: #f3f8fa;
+}
+
+.equals {
+    background-color: #0078c9;
+    color: white;
+}
