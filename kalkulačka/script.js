@@ -8,14 +8,16 @@ let operator = null;
 let newNumber = false;
 
 function updateDisplay() {
-    display.textContent = currentNumber;
+    display.textContent = currentNumber.replace(".", ",");
 }
 
 function calculate(a, b, op) {
     if (op === "+") return a + b;
     if (op === "-") return a - b;
     if (op === "*") return a * b;
-    if (op === "÷") return b !== 0 ? a / b : "Chyba";
+    if (op === "÷") {
+        return b !== 0 ? a / b : "Chyba";
+    }
 }
 
 buttons.forEach(function(button) {
@@ -39,14 +41,13 @@ buttons.forEach(function(button) {
                 newNumber = false;
             }
 
-            if (!currentNumber.includes(".") &&
-                currentNumber !== "Chyba") {
+            if (!currentNumber.includes(".")) {
                 currentNumber += ".";
             }
         }
 
-        // Základní operace
-        else if (["+", "−", "×", "÷"].includes(value)) {
+        // Operátory
+        else if (["+", "-", "*", "÷"].includes(value)) {
             if (operator !== null && !newNumber) {
                 currentNumber = String(
                     calculate(
@@ -79,12 +80,12 @@ buttons.forEach(function(button) {
             }
         }
 
-        // Vymazání aktuálního čísla
+        // CE
         else if (value === "CE") {
             currentNumber = "0";
         }
 
-        // Vymazání všeho
+        // C
         else if (value === "C") {
             currentNumber = "0";
             firstNumber = null;
@@ -93,9 +94,10 @@ buttons.forEach(function(button) {
         }
 
         // Smazání poslední číslice
-        else if (value === "⌫" || value === "⌦") {
+        else if (value === "⌫") {
             if (!newNumber) {
-                currentNumber = currentNumber.slice(0, -1) || "0";
+                currentNumber =
+                    currentNumber.slice(0, -1) || "0";
             }
         }
 
@@ -115,11 +117,12 @@ buttons.forEach(function(button) {
             newNumber = true;
         }
 
-        // Druhá odmocnina
+        // Odmocnina
         else if (value === "²√x") {
             currentNumber = Number(currentNumber) >= 0
                 ? String(Math.sqrt(Number(currentNumber)))
                 : "Chyba";
+
             newNumber = true;
         }
 
@@ -128,15 +131,19 @@ buttons.forEach(function(button) {
             currentNumber = Number(currentNumber) !== 0
                 ? String(1 / Number(currentNumber))
                 : "Chyba";
+
             newNumber = true;
         }
 
-        // Kontrola chyby a zobrazení
-        if (!Number.isFinite(Number(currentNumber)) &&
-            currentNumber !== "Chyba") {
+        // Ošetření dělení nulou a dalších chyb
+        if (currentNumber === "Infinity" ||
+            currentNumber === "NaN" ||
+            currentNumber === "-Infinity") {
             currentNumber = "Chyba";
         }
 
         updateDisplay();
     });
 });
+
+updateDisplay();
